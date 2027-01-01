@@ -1,0 +1,14 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: yt2mp3
+Source: https://github.com/browncatipiller/yt2mp3
+Comment: The licences of the software included with yt2mp3 are in
+ /usr/lib/yt2mp3/_internal/licenses.
+
+Files: *
+Copyright: 2026 the yt2mp3 authors
+License: GPL-3.0-or-later
+ This program is free software: you can redistribute it and/or modify it under the
+ terms of the GNU General Public License as published by the Free Software
+ Foundation, either version 3 of the License, or (at your option) any later version.
+ .
+ On Debian systems, the full text is in /usr/share/common-licenses/GPL-3.

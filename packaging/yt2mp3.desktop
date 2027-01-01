@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=yt2mp3
+Comment=Download YouTube audio and video, and play your music
+Exec=yt2mp3
+Icon=yt2mp3
+Terminal=false
+Categories=AudioVideo;Audio;Network;
+StartupWMClass=yt2mp3

@@ -1,0 +1,175 @@
+# Pushes are tested on Linux only, because GitHub counts a Windows minute as 2 and a Mac
+# minute as 10. Started by hand, this builds for all systems, and with "publish" it
+# releases those same files. That runs on main rather than on a tag, so the ffmpeg that
+# was built before can be used again. Versions with "rc" are marked as pre-releases.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a release if everything passes
+        type: boolean
+        default: false
+
+# A newer push replaces the test of an older one. Releases are never interrupted.
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Finds out before the expensive part whether the release can be published.
+  check:
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main || { echo "Releases are made from main"; exit 1; }
+          tag=v$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/yt2mp3/__init__.py)
+          test "$tag" != v || { echo "No __version__ found"; exit 1; }
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name')
+          if grep -qxF "$tag" <<< "$tags"; then
+            echo "$tag exists already; raise __version__"; exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  installer:
+    needs: check
+    if: ${{ !cancelled() && needs.check.result != 'failure' }}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30  # without a limit, GitHub stops it after 6 hours
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[
+          {"name":"Windows","os":"windows-latest"},
+          {"name":"Linux","os":"ubuntu-22.04"},
+          {"name":"macOS Apple silicon","os":"macos-15"},
+          {"name":"macOS Intel","os":"macos-15-intel"}
+          ]' || '[{"name":"Linux","os":"ubuntu-22.04"}]') }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install system packages (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dbus playerctl nasm zlib1g-dev libssl-dev libegl1 libgl1 libfontconfig1 libdbus-1-3 \
+            libpulse0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 \
+            libxcb-shape0 libxcb-xinerama0 libva2 libva-drm2 libva-x11-2
+      - name: Install Inno Setup (Windows)
+        if: runner.os == 'Windows'
+        run: choco install innosetup -y --no-progress
+
+      - name: Install nasm (Intel Mac)
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: brew install nasm
+
+      - uses: actions/cache@v6
+        with:
+          path: build/ffmpeg
+          key: ffmpeg-${{ matrix.os }}-${{ hashFiles('packaging/build_ffmpeg.py') }}
+      - run: python packaging/build_ffmpeg.py
+
+      - run: python -m pip install -e ".[test,build]"
+      - name: Test
+        timeout-minutes: 10
+        shell: bash
+        env:
+          TEST_MEDIA_KEYS: 1
+        run: ${{ runner.os == 'Linux' && 'dbus-run-session --' || '' }} python -m pytest -v -rs
+      - run: python packaging/build.py
+
+      - name: Try the installer (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-Item dist/*-setup.exe
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/CURRENTUSER' -Wait -PassThru
+          if ($p.ExitCode) { throw "Setup failed: $($p.ExitCode)" }
+          $app = "$env:LOCALAPPDATA\Programs\yt2mp3"
+          & "$app\yt2mp3-worker.exe" --self-test
+          if ($LASTEXITCODE) { throw "The worker failed" }
+          $p = Start-Process "$app\yt2mp3.exe" -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($p.ExitCode) { throw "The app failed: $($p.ExitCode)" }
+      - name: Try the installer (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          /usr/lib/yt2mp3/yt2mp3-worker --self-test
+          dbus-run-session -- yt2mp3 --smoke-test
+      # This machine has many libraries that a new system doesn't.
+      - name: Try the installer on systems with nothing else installed (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          for system in ubuntu:22.04 ubuntu:24.04; do
+            echo "== $system"
+            docker run --rm -e QT_QPA_PLATFORM=offscreen -v "$PWD/dist:/dist:ro" $system bash -ec '
+              apt-get update -qq
+              DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends /dist/*.deb > /dev/null
+              /usr/lib/yt2mp3/yt2mp3-worker --self-test
+              yt2mp3 --smoke-test
+              plugins=$(find /usr/lib/yt2mp3 -name libqxcb.so -o -name libffmpegmediaplugin.so)
+              test $(echo "$plugins" | wc -l) = 2
+              if LD_LIBRARY_PATH=/usr/lib/yt2mp3/_internal ldd $plugins | grep "not found"; then exit 1; fi
+            '
+          done
+      - name: Try the installer (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          sudo installer -pkg dist/*.pkg -target /
+          /Applications/yt2mp3.app/Contents/MacOS/yt2mp3-worker --self-test
+          /Applications/yt2mp3.app/Contents/MacOS/yt2mp3 --smoke-test
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [check, installer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      # The LGPL asks for the source code of the ffmpeg that is included.
+      - run: python3 packaging/build_ffmpeg.py --sources
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          options=()
+          case "$TAG" in *rc*) options+=(--prerelease) ;; esac
+          gh release create "$TAG" dist/* --title "yt2mp3 ${TAG#v}" \
+            --generate-notes --target "$GITHUB_SHA" "${options[@]}"
