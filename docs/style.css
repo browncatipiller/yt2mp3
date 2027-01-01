@@ -69,7 +69,7 @@ footer p { margin: 0 0 6px; }
   .hero, .karaoke, .trim, .open, .systems, .columns { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-bottom: 48px; }
   .shot { width: 100%; margin-top: 44px; }
-  .bars { inset: auto 0 0 0; height: calc(68vw + 50px); }
+  .bars { inset: auto 0 0 0; height: calc(68vw + 20px); }
   .systems { gap: 36px; }
   .trim img { order: 2; }
   nav { gap: 8px 18px; }
