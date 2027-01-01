@@ -51,6 +51,8 @@ nav a:hover { text-decoration: underline; }
 ul { list-style: none; margin: 14px 0 0; padding: 0; }
 li { padding: 12px 0; border-top: 1px solid #dcd8e8; }
 
+.demo { padding-bottom: 0; }
+.demo video { display: block; width: 100%; max-width: 980px; height: auto; margin: 28px auto 0; border-radius: 14px; }
 .karaoke, .trim, .open { display: grid; gap: 32px 64px; align-items: center; }
 .karaoke { background: #2c1836; color: #fff; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 .karaoke img { border-radius: 14px; box-shadow: 0 0 0 1px rgb(255 255 255 / .2); }
@@ -74,5 +76,5 @@ footer p { margin: 0 0 6px; }
   .trim img { order: 2; }
   nav { gap: 8px 18px; }
 }
-@media (max-width: 420px) { nav a:not(.brand) { font-size: 15px; } .brand { font-size: 21px; } }
+@media (max-width: 420px) { nav { gap: 8px 14px; } nav a:not(.brand) { font-size: 15px; } .brand { font-size: 20px; gap: 7px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

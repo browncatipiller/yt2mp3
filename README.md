@@ -5,6 +5,10 @@ Windows, macOS and Linux.
 
 **[Website and downloads](https://browncatipiller.github.io/yt2mp3/)**
 
+![A song is downloaded, played with lyrics, shown as karaoke and trimmed](docs/demo.gif)
+
+*The songs in the demo are made up.*
+
 - **MP3** at 320 kbps, or **MP4** in the best quality YouTube has, without re-encoding
 - Cover art, title, artist and album embedded in every file
 - Search YouTube in the app, and listen to a result before you download it
