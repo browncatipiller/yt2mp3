@@ -3,6 +3,8 @@
 Download YouTube videos and playlists as MP3 or MP4, and play your music. Runs on
 Windows, macOS and Linux.
 
+**[Website and downloads](https://browncatipiller.github.io/yt2mp3/)**
+
 - **MP3** at 320 kbps, or **MP4** in the best quality YouTube has, without re-encoding
 - Cover art, title, artist and album embedded in every file
 - Search YouTube in the app, and listen to a result before you download it
@@ -203,6 +205,7 @@ Versions containing `rc` are published as pre-releases.
 | `updater.py`, `packages.py` | Package updates |
 | `system.py` | Operating system differences |
 | `packaging/` | Installers |
+| `docs/` | The website, which GitHub publishes after every push |
 
 Only download what you have the right to.
 

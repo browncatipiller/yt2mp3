@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yt2mp3: YouTube to MP3, with a player built in</title>
+<meta name="description" content="A free, open-source app for Windows, macOS and Linux that saves YouTube videos and playlists as MP3 or MP4, and plays them with lyrics and karaoke.">
+<meta property="og:title" content="yt2mp3">
+<meta property="og:description" content="Save YouTube videos and playlists as MP3, and play them with lyrics and karaoke. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://browncatipiller.github.io/yt2mp3/">
+<meta property="og:image" content="https://browncatipiller.github.io/yt2mp3/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1e1a33">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero band">
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <nav>
+    <a class="brand" href="./"><img src="icon.png" alt="" width="40" height="40">yt2mp3</a>
+    <a href="#features">Features</a>
+    <a href="https://github.com/browncatipiller/yt2mp3">Source code</a>
+  </nav>
+  <div class="intro">
+    <h1>YouTube to MP3, with the player built in</h1>
+    <p>Paste a link or search in the app. Songs are saved with their cover, title and artist, ready to play offline.</p>
+    <a class="button" id="main-download" href="#download">Download</a>
+    <p class="small" id="main-note">Free and open source, for Windows, macOS and Linux</p>
+  </div>
+  <img class="shot" src="app.webp" width="2240" height="1520" alt="The yt2mp3 window: a list of numbered songs with covers, lyrics beside it, and the player underneath.">
+</header>
+
+<main>
+<section class="band get" id="download">
+  <h2>Download <span id="version">1.0.0rc19</span></h2>
+  <p>Everything it needs is included. This is a release candidate: finished, and being tried out before 1.0.</p>
+  <div class="systems">
+    <div>
+      <h3>Windows</h3>
+      <p>Windows 10 or 11, 64-bit</p>
+      <a class="button" data-file="windows-x64-setup.exe" href="https://github.com/browncatipiller/yt2mp3/releases/download/v1.0.0rc19/yt2mp3-1.0.0rc19-windows-x64-setup.exe">Windows installer</a>
+      <p>Windows will warn you that it doesn’t know the app. Choose <b>More info</b>, then <b>Run anyway</b>.</p>
+    </div>
+    <div>
+      <h3>macOS</h3>
+      <p>macOS 14 or newer</p>
+      <a class="button" data-file="macos-arm64.pkg" href="https://github.com/browncatipiller/yt2mp3/releases/download/v1.0.0rc19/yt2mp3-1.0.0rc19-macos-arm64.pkg">Apple silicon (M1 and later)</a>
+      <a class="button" data-file="macos-x64.pkg" href="https://github.com/browncatipiller/yt2mp3/releases/download/v1.0.0rc19/yt2mp3-1.0.0rc19-macos-x64.pkg">Intel</a>
+      <p>macOS will block it the first time. Open <b>System Settings → Privacy &amp; Security</b> and choose <b>Open Anyway</b>.</p>
+    </div>
+    <div>
+      <h3>Linux</h3>
+      <p>Ubuntu 22.04 or Debian 12, or newer, 64-bit</p>
+      <a class="button" data-file="amd64.deb" href="https://github.com/browncatipiller/yt2mp3/releases/download/v1.0.0rc19/yt2mp3_1.0.0rc19_amd64.deb">.deb package</a>
+      <p>Install it with <code>sudo apt install ./yt2mp3_*.deb</code>. On other systems, <a href="https://github.com/browncatipiller/yt2mp3#run-from-source">run it from source</a>.</p>
+    </div>
+  </div>
+  <p class="small">The warnings appear because the installers aren’t signed. You can read <a href="https://github.com/browncatipiller/yt2mp3">the source code</a>, and see <a href="https://github.com/browncatipiller/yt2mp3/releases">all versions and changes</a>.</p>
+</section>
+
+<section class="band features" id="features">
+  <h2>From a link to a tidy music folder</h2>
+  <div class="columns">
+    <div>
+      <h3>Download</h3>
+      <ul>
+        <li>MP3 at 320 kbps, or MP4 in the best quality YouTube has</li>
+        <li>Search YouTube and listen before you download</li>
+        <li>Whole playlists, and a queue you can keep adding to</li>
+        <li>Cover, title, artist and album in every file</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Play</h3>
+      <ul>
+        <li>Shuffle, repeat, media keys and headphone buttons</li>
+        <li>Even volume, so quiet and loud songs sound alike</li>
+        <li>Lyrics that follow the song</li>
+        <li>Light and dark mode</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Organise</h3>
+      <ul>
+        <li>Drag songs into order, and their file numbers follow</li>
+        <li>Edit the title, artist, album and cover</li>
+        <li>Filter a long list as you type</li>
+        <li>Undo moving, editing and deleting</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band karaoke">
+  <div>
+    <h2>Turn any song with lyrics into karaoke</h2>
+    <p>Lyrics fill the screen and light up as they are sung, over the colours of the cover.</p>
+    <p>yt2mp3 can also look for an instrumental on YouTube, compare it with your song, and line the two up. Press V to bring the voice back.</p>
+    <p class="small">Lyrics come from <a href="https://lrclib.net">LRCLIB</a>, a free public database. Not every song is in it.</p>
+  </div>
+  <img src="karaoke.webp" width="2560" height="1440" loading="lazy" alt="Full-screen karaoke: the line “Float on, float on” is filling in with yellow, with other lines above and below.">
+</section>
+
+<section class="band trim">
+  <img src="trim.webp" width="2000" height="840" loading="lazy" alt="The trim window: a song’s waveform with a quiet part in the middle marked to be cut.">
+  <div>
+    <h2>Cut out the long interlude</h2>
+    <p>Drag across the part of the waveform you don’t want, listen to the result, and save. The untouched original is kept, so you can always go back.</p>
+  </div>
+</section>
+
+<section class="band open">
+  <div>
+    <h2>No account, no ads, no tracking</h2>
+    <p>Your music stays in ordinary files in a folder you choose. yt2mp3 is free software under the GNU GPL, version 3 or later.</p>
+    <p><a href="https://github.com/browncatipiller/yt2mp3">Source code</a> · <a href="https://github.com/browncatipiller/yt2mp3/issues">Report a problem</a></p>
+  </div>
+  <dl>
+    <dt>YouTube</dt><dd>to search and download</dd>
+    <dt>PyPI</dt><dd>at each start, to keep the downloader (yt-dlp) working</dd>
+    <dt>LRCLIB</dt><dd>only if you turn on looking up lyrics; it gets the artist and title</dd>
+  </dl>
+</section>
+</main>
+
+<footer class="band">
+  <p>Only download what you have the right to. yt2mp3 is not connected to YouTube or Google.</p>
+  <p>The songs and artists in the pictures are made up.</p>
+</footer>
+<script src="downloads.js"></script>
+</body>
+</html>
