@@ -63,7 +63,11 @@
 
 <section class="band demo" id="demo">
   <h2>See it in 27 seconds</h2>
-  <video controls muted playsinline preload="none" poster="demo.jpg" width="1680" height="1236" src="demo.mp4" aria-label="Demo without sound: a song is downloaded, played with lyrics, shown as karaoke and trimmed."></video>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="demo.jpg">
+    <img src="demo.gif" width="840" height="618" loading="lazy" alt="Demo: a song is downloaded, played with lyrics, shown as karaoke and trimmed.">
+  </picture>
+  <p class="small"><a href="demo.mp4">Open it as a video</a> to pause it or see it larger.</p>
 </section>
 
 <section class="band features" id="features">
